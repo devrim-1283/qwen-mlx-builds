@@ -1,0 +1,24 @@
+{
+  "model": "Qwen4-35B-A3B-DD-Uncensored-MLX-bf16",
+  "size_gb": 111.1,
+  "speed": [
+    {
+      "prompt_tokens": 64,
+      "prefill_tps": 201.6,
+      "decode_tps": 46.9,
+      "peak_gb": 111.3
+    },
+    {
+      "prompt_tokens": 4096,
+      "prefill_tps": 2620.2,
+      "decode_tps": 43.5,
+      "peak_gb": 113.2
+    },
+    {
+      "prompt_tokens": 16384,
+      "prefill_tps": 2608.7,
+      "decode_tps": 43.0,
+      "peak_gb": 113.6
+    }
+  ]
+}

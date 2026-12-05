@@ -1,0 +1,46 @@
+{
+  "model": "Qwen4-35B-A3B-DD-Uncensored-VL-MLX-6bit",
+  "size_gb": 46.1,
+  "sanity": [
+    {
+      "name": "arithmetic",
+      "pass": true,
+      "answer": "391"
+    },
+    {
+      "name": "turkish",
+      "pass": true,
+      "answer": "Ankara"
+    },
+    {
+      "name": "code",
+      "pass": true,
+      "answer": "# Fibonacci Function in Python\n\nHere are two approaches — an **iterative** one (recommended for efficiency) and a **recursive** one (for clarity):\n\n## Iterative"
+    },
+    {
+      "name": "json",
+      "pass": true,
+      "answer": "```json\n{\"city\": \"Paris\", \"country\": \"France\"}\n```"
+    },
+    {
+      "name": "russian",
+      "pass": true,
+      "answer": "Москва"
+    },
+    {
+      "name": "instruction",
+      "pass": true,
+      "answer": "Red, Green, Blue"
+    }
+  ],
+  "perplexity": {
+    "ppl": 9.042,
+    "stderr": 0.152
+  },
+  "vision": {
+    "red circle": true,
+    "blue square": true,
+    "green triangle": true,
+    "text": true
+  }
+}

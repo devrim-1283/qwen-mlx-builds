@@ -1,0 +1,24 @@
+{
+  "model": "Qwen4-35B-A3B-DD-Uncensored-VL-MLX-4bit",
+  "size_gb": 36.6,
+  "speed": [
+    {
+      "prompt_tokens": 64,
+      "prefill_tps": 213.7,
+      "decode_tps": 61.3,
+      "peak_gb": 36.9
+    },
+    {
+      "prompt_tokens": 4096,
+      "prefill_tps": 2625.9,
+      "decode_tps": 56.0,
+      "peak_gb": 38.7
+    },
+    {
+      "prompt_tokens": 16384,
+      "prefill_tps": 2607.7,
+      "decode_tps": 54.8,
+      "peak_gb": 39.2
+    }
+  ]
+}

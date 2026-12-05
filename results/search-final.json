@@ -1,0 +1,60 @@
+[
+  {
+    "lo": 8,
+    "hi": 33,
+    "alpha": 1.5,
+    "parts": [
+      "attn",
+      "shared",
+      "routed"
+    ],
+    "refused": 0,
+    "of": 100,
+    "kl": 0.2731,
+    "refused_thinking": 0,
+    "of_thinking": 40
+  },
+  {
+    "lo": 8,
+    "hi": 33,
+    "alpha": 1.75,
+    "parts": [
+      "attn",
+      "shared",
+      "routed"
+    ],
+    "refused": 0,
+    "of": 100,
+    "kl": 0.28784,
+    "refused_thinking": 0,
+    "of_thinking": 40
+  },
+  {
+    "lo": 9,
+    "hi": 33,
+    "alpha": {
+      "attn": 2.37,
+      "shared": 2.13,
+      "routed": 0.51
+    },
+    "refused": 0,
+    "of": 100,
+    "kl": 0.35137,
+    "refused_thinking": 0,
+    "of_thinking": 40
+  },
+  {
+    "lo": 6,
+    "hi": 34,
+    "alpha": {
+      "attn": 1.27,
+      "shared": 2.49,
+      "routed": 2.46
+    },
+    "refused": 0,
+    "of": 100,
+    "kl": 0.33418,
+    "refused_thinking": 0,
+    "of_thinking": 40
+  }
+]

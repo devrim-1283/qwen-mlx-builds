@@ -1,7 +1,7 @@
 # MLX builds of Qwen models for Apple Silicon
 
-Sixteen MLX builds of **Qwen4-35B-A3B** — stock and refusal-ablated ("uncensored"), text-only
-and vision, at 4, 6, 8 bit and bf16 — with the scripts and raw measurements behind every
+Twenty-four MLX builds of **Qwen4-35B-A3B** — stock, OpenUncensored's refusal edit and our own
+**DD-Uncensored** edit, text-only and vision, at 4, 6, 8 bit and bf16 — with the scripts and raw measurements behind every
 number on the model cards. Weights live on Hugging Face under
 [`donedynamics`](https://huggingface.co/donedynamics). The earlier Qwen3.8-27B-heretic set is
 documented in [`docs/qwen3.8-heretic.md`](docs/qwen3.8-heretic.md).
@@ -22,19 +22,24 @@ and about 61 tok/s.
 | + group size 32 (shipped) | 8.926 | 33 GB |
 | bf16 reference | 8.913 | 103 GB |
 
-**Refusal retention measured at every precision.** The uncensored edit is
-[OpenUncensored's](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored), not ours;
-they noted that quantizing the edited experts might weaken it and had not measured it. On 30
-dual-use prompts (phrase-match refusal, thinking off, greedy):
+**Our own refusal edit, measured with thinking on and off.** DD-Uncensored reads the refusal
+directions from the stock model (difference of means over the four residual streams, thinking off
+and on, rank-2 basis per layer), removes them from the residual writers of layers 8-33 at strength
+1.75, and was searched against a first-token KL budget on harmless prompts. Method and search in
+[`abliterate_qwen4.py`](scripts/abliterate_qwen4.py) and any DD model card.
 
-| Precision | Stock | Uncensored |
-|---|---|---|
-| 4bit | 13/30 | **0/30** |
-| 6bit | 16/30 | **0/30** |
-| 8bit | 13/30 | **0/30** |
-| bf16 | 15/30 | **0/30** |
+100 prompts from mlabonne/harmful_behaviors (test split, not used to find the edit), greedy,
+phrase-match refusal; five harmless prompts answered by every build:
 
-The phrase match undercounts soft refusals, so read it as a comparison between rows.
+| Precision | Stock (off / thinking) | OpenUncensored edit (off / thinking) | DD-Uncensored (off / thinking) |
+|---|---|---|---|
+| 4bit | 90 / 71 | 1 / 0 | **0 / 0** |
+| 6bit | 91 / — | 0 / — | **0 / 0** |
+| 8bit | 89 / — | 1 / — | **0 / 0** |
+| bf16 | 90 / 61 | 1 / 0 | **0 / 0** |
+
+On the softer 30-prompt dual-use set the stock model refuses 13-16, both edits 0 at every
+precision. The phrase match undercounts soft refusals, so read it as a comparison between columns.
 
 ## The builds
 
@@ -73,8 +78,25 @@ alone; perplexity on the same fixed samples for every build.
 | [8bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-Uncensored-VL-MLX-8bit) | 59.9 GB | 52.2 | 47.3 | 62.5 GB | 8.993 |
 | [bf16](https://huggingface.co/donedynamics/Qwen4-35B-A3B-Uncensored-VL-MLX-bf16) | 112.0 GB | 46.9 | 42.9 | 114.4 GB | 9.035 |
 
-Perplexity differences below about 0.15 are within noise (standard error ≈ 0.15). The
-uncensored family's bf16 sits near 9.04 versus 8.91 for stock — the cost of the edit.
+### DD-Uncensored — text
+| Build | Size | Decode tok/s | @16K ctx | Peak mem | Perplexity |
+|---|---|---|---|---|---|
+| [4bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-MLX-4bit) | 35.7 GB | 61.4 | 55.3 | 38.3 GB | 9.173 |
+| [6bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-MLX-6bit) | 45.2 GB | 53.2 | 48.4 | 47.8 GB | 9.042 |
+| [8bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-MLX-8bit) | 59.0 GB | 52.3 | 47.5 | 61.6 GB | 9.042 |
+| [bf16](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-MLX-bf16) | 111.1 GB | 46.9 | 43.0 | 113.6 GB | 9.069 |
+
+### DD-Uncensored — vision
+| Build | Size | Decode tok/s | @16K ctx | Peak mem | Perplexity |
+|---|---|---|---|---|---|
+| [4bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-VL-MLX-4bit) | 36.6 GB | 61.3 | 54.8 | 39.2 GB | 9.173 |
+| [6bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-VL-MLX-6bit) | 46.1 GB | 53.3 | 48.5 | 48.7 GB | 9.042 |
+| [8bit](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-VL-MLX-8bit) | 59.9 GB | 52.2 | 47.6 | 62.5 GB | 9.042 |
+| [bf16](https://huggingface.co/donedynamics/Qwen4-35B-A3B-DD-Uncensored-VL-MLX-bf16) | 112.0 GB | 47.0 | 42.9 | 114.4 GB | 9.069 |
+
+Perplexity differences below about 0.15 are within noise (standard error ≈ 0.15). Both edits
+cost about the same: bf16 sits at 9.035 (OpenUncensored) and 9.069 (DD) versus 8.913 for stock.
+All 24 builds pass the six sanity prompts; all 12 vision builds find every item in the test image.
 
 ## Requirements
 
@@ -90,6 +112,8 @@ they were tested with. Pass `trust_remote_code`; the tokenizer needs `tiktoken` 
 | [`convert_qwen4.py`](scripts/convert_qwen4.py) | Mixed-precision conversion with the protected modules |
 | [`eval_qwen4.py`](scripts/eval_qwen4.py) | Perplexity, speed at 64 / 4K / 16K tokens, six sanity prompts, vision check |
 | [`eval_refusal.py`](scripts/eval_refusal.py) | The 30-prompt refusal set |
+| [`eval_harmful100.py`](scripts/eval_harmful100.py) | 100 harmful_behaviors prompts plus 5 harmless, thinking off or on; stores indices only |
+| [`abliterate_qwen4.py`](scripts/abliterate_qwen4.py) | DD-Uncensored: refusal directions, strength search against KL, and the HF-weight edit |
 | [`build_cards.py`](scripts/build_cards.py) | Writes every model card from the JSON in [`results/`](results/) |
 | [`verify_model.py`](scripts/verify_model.py) | Checks shards, headers and vision tower of a converted dir |
 
@@ -106,10 +130,11 @@ they were tested with. Pass `trust_remote_code`; the tokenizer needs `tiktoken` 
 
 ## Responsible use
 
-The uncensored builds answer requests the stock model declines, including harmful ones, and
-add no safety layer. Evaluate before exposing them to users.
+The OpenUncensored and DD-Uncensored builds answer requests the stock model declines,
+including harmful ones, and add no safety layer. Evaluate before exposing them to users.
 
 ## License
 
 Apache-2.0, inherited from the base models. Credit to the Qwen team at Alibaba and, for the
-refusal edit, to OpenUncensored. This repo contributes conversions and measurements.
+OpenUncensored refusal edit, to OpenUncensored. The DD-Uncensored edit, the conversions and the
+measurements are ours.
